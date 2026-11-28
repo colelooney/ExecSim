@@ -1,6 +1,6 @@
-from execsim.engine.order import Order, Limit, Side, OrderType
 import pytest
 from helpers import make_level, walk_forward, walk_backward
+
 
 def test_append_to_empty_level():
     level, (a,) = make_level(100)
@@ -11,6 +11,7 @@ def test_append_to_empty_level():
     assert level.total_volume == 100
     assert a.parent_limit is level
     assert a.prev_order is None and a.next_order is None
+
 
 def test_append_second_order_to_level():
     level, (a, b) = make_level(100, 200)
@@ -26,10 +27,11 @@ def test_append_second_order_to_level():
 def test_three_appends_to_empty_level():
     level, (a, b, c) = make_level(100, 200, 300)
 
-    assert walk_forward(level)  == [1,2,3]
-    assert walk_backward(level) == [3,2,1]
+    assert walk_forward(level) == [1, 2, 3]
+    assert walk_backward(level) == [3, 2, 1]
     assert level.order_count == 3
     assert level.total_volume == 600
+
 
 def test_remove_only_order_from_level():
     level, (a,) = make_level(100)
@@ -43,7 +45,7 @@ def test_remove_only_order_from_level():
     assert a.prev_order is None
     assert a.next_order is None
     assert a.parent_limit is None
-    assert walk_forward(level)  == []
+    assert walk_forward(level) == []
     assert walk_backward(level) == []
 
 
@@ -60,8 +62,9 @@ def test_remove_head_order_from_level_of_three():
     assert a.prev_order is None
     assert a.next_order is None
     assert a.parent_limit is None
-    assert walk_forward(level)  == [2,3]
-    assert walk_backward(level) == [3,2]
+    assert walk_forward(level) == [2, 3]
+    assert walk_backward(level) == [3, 2]
+
 
 def test_remove_middle_order_from_level_of_three():
     level, (a, b, c) = make_level(100, 200, 300)
@@ -77,8 +80,9 @@ def test_remove_middle_order_from_level_of_three():
     assert b.prev_order is None
     assert b.next_order is None
     assert b.parent_limit is None
-    assert walk_forward(level)  == [1,3]
-    assert walk_backward(level) == [3,1]
+    assert walk_forward(level) == [1, 3]
+    assert walk_backward(level) == [3, 1]
+
 
 def test_remove_tail_order_from_level_of_three():
     level, (a, b, c) = make_level(100, 200, 300)
@@ -93,8 +97,9 @@ def test_remove_tail_order_from_level_of_three():
     assert c.prev_order is None
     assert c.next_order is None
     assert c.parent_limit is None
-    assert walk_forward(level)  == [1,2]
-    assert walk_backward(level) == [2,1]
+    assert walk_forward(level) == [1, 2]
+    assert walk_backward(level) == [2, 1]
+
 
 def test_remove_then_append_middle_order():
     level, (a, b, c) = make_level(100, 200, 300)
@@ -109,8 +114,9 @@ def test_remove_then_append_middle_order():
     assert c.prev_order is a
     assert level.order_count == 3
     assert level.total_volume == 600
-    assert walk_forward(level)  == [1,3,2]
-    assert walk_backward(level) == [2,3,1]
+    assert walk_forward(level) == [1, 3, 2]
+    assert walk_backward(level) == [2, 3, 1]
+
 
 def test_remove_two_head_orders():
     level, (a, b, c) = make_level(100, 200, 300)
@@ -124,48 +130,51 @@ def test_remove_two_head_orders():
     assert c.next_order is None
     assert level.order_count == 1
     assert level.total_volume == 300
-    assert walk_forward(level)  == [3]
+    assert walk_forward(level) == [3]
     assert walk_backward(level) == [3]
+
 
 def test_partial_reduce_quantity():
     level, (a, b, c) = make_level(100, 200, 300)
-    level.reduce(a,10)
+    level.reduce(a, 10)
 
     assert level.order_count == 3
     assert level.total_volume == 590
-    assert walk_forward(level)  == [1,2,3]
-    assert walk_backward(level) == [3,2,1]
+    assert walk_forward(level) == [1, 2, 3]
+    assert walk_backward(level) == [3, 2, 1]
     assert a.shares == 90
     assert a.original_shares == 100
+
 
 def test_reduce_by_more_than_available_raises_value_error():
     level, (a, b, c) = make_level(100, 200, 300)
     with pytest.raises(ValueError) as excinfo:
-        level.reduce(a,200)
+        level.reduce(a, 200)
     assert a.shares == 100
     assert level.total_volume == 600
 
 
 def test_reduce_by_exactly_number_of_available_shares_does_not_remove():
     level, (a, b, c) = make_level(100, 200, 300)
-    level.reduce(b,200)
+    level.reduce(b, 200)
 
-    assert walk_forward(level)  == [1,2,3]
-    assert walk_backward(level) == [3,2,1]
+    assert walk_forward(level) == [1, 2, 3]
+    assert walk_backward(level) == [3, 2, 1]
     assert b.shares == 0
     assert a.next_order is b
     assert b.prev_order is a
     assert level.order_count == 3
     assert level.total_volume == 400
 
+
 def test_reduce_an_order_not_in_this_limit_raises_error():
-    level, (a,b,c) = make_level(100,200,300)
+    level, (a, b, c) = make_level(100, 200, 300)
     level2, (d,) = make_level(400)
     with pytest.raises(ValueError):
-        level.reduce(d,400)
-    assert walk_forward(level)  == [1,2,3]
-    assert walk_backward(level) == [3,2,1]
-    assert walk_forward(level2)  == [1]
+        level.reduce(d, 400)
+    assert walk_forward(level) == [1, 2, 3]
+    assert walk_backward(level) == [3, 2, 1]
+    assert walk_forward(level2) == [1]
     assert walk_backward(level2) == [1]
     assert d.shares == 400
     assert level2.order_count == 1
@@ -173,25 +182,27 @@ def test_reduce_an_order_not_in_this_limit_raises_error():
     assert level2.total_volume == 400
     assert level.total_volume == 600
 
+
 def test_reduce_an_already_removed_order():
     level, (a, b, c) = make_level(100, 200, 300)
     level.remove(a)
     with pytest.raises(ValueError):
-        level.reduce(a,100)
-    assert walk_forward(level) == [2,3]
-    assert walk_backward(level) == [3,2]
+        level.reduce(a, 100)
+    assert walk_forward(level) == [2, 3]
+    assert walk_backward(level) == [3, 2]
     assert level.order_count == 2
     assert level.total_volume == 500
     assert a.parent_limit is None
     assert a.next_order is None
     assert a.prev_order is None
 
+
 def test_reduce_by_non_negative_value():
     level, (a, b, c) = make_level(100, 200, 300)
     with pytest.raises(ValueError):
-        level.reduce(a,0)
+        level.reduce(a, 0)
     with pytest.raises(ValueError):
-        level.reduce(b,-10)
+        level.reduce(b, -10)
     assert a.shares == 100
     assert b.shares == 200
     assert level.total_volume == 600
