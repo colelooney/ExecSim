@@ -1,6 +1,6 @@
 from execsim.engine.order import Side
 from execsim.engine.book import BookSide
-from helpers import make_order, walk_forward, walk_backward
+from helpers import make_order, walk_forward, walk_backward, make_side, prices
 import pytest
 
 
@@ -123,3 +123,71 @@ def test_cancel_best_level_removes():
     bids.add(a)
     bids.cancel(1)
     assert bids.best_level() is None
+
+
+def test_top_levels_on_empty_side_returns_empty_list():
+    assert BookSide(Side.BUY).top_levels(3) == []
+
+
+def test_top_levels_bids_highest_first():
+    bids = make_side(Side.BUY, 100, 300, 200)
+    assert prices(bids, 3) == [300, 200, 100]
+
+
+def test_top_levels_asks_lowest_first():
+    asks = make_side(Side.SELL, 300, 100, 200)
+    assert prices(asks, 3) == [100, 200, 300]
+
+
+def test_top_levels_depth_smaller_than_levels_returns_only_top():
+    bids = make_side(Side.BUY, 100, 200, 300)
+    assert prices(bids, 2) == [300, 200]
+
+
+def test_top_levels_depth_larger_than_levels_returns_all():
+    asks = make_side(Side.SELL, 100, 200)
+    assert prices(asks, 10) == [100, 200]
+
+
+def test_top_levels_depth_zero_returns_empty_list():
+    bids = make_side(Side.BUY, 100, 200)
+    assert bids.top_levels(0) == []
+
+
+def test_top_levels_returns_limits_with_totals():
+    bids = BookSide(Side.BUY)
+    bids.add(make_order(1, side=Side.BUY, price=100, shares=100))
+    bids.add(make_order(2, side=Side.BUY, price=100, shares=200))
+    levels = bids.top_levels(1)
+    assert len(levels) == 1
+    assert levels[0].limit_price == 100
+    assert levels[0].total_volume == 300
+    assert levels[0].order_count == 2
+
+
+def test_top_levels_skips_cancelled_best_level():
+    bids = make_side(Side.BUY, 100, 200, 300)  # order IDs 1, 2, 3
+    bids.cancel(3)  # removes the 300 level
+    assert prices(bids, 3) == [200, 100]
+
+
+def test_top_levels_skips_stale_level_deeper_in_heap():
+    bids = make_side(Side.BUY, 100, 200, 300, 400)  # IDs 1-4
+    bids.cancel(2)  # removes 200, not the best
+    assert prices(bids, 4) == [400, 300, 100]
+
+
+def test_top_levels_recreated_level_appears_once():
+    bids = make_side(Side.BUY, 100, 200)  # IDs 1, 2
+    bids.cancel(2)
+    bids.add(make_order(3, side=Side.BUY, price=200))
+    assert prices(bids, 5) == [200, 100]
+
+
+def test_top_levels_does_not_change_the_side():
+    bids = make_side(Side.BUY, 100, 200, 300)
+    best = bids.best_price()
+    levels_before = dict(bids.levels)
+    bids.top_levels(2)
+    assert bids.best_price() == best
+    assert bids.levels == levels_before

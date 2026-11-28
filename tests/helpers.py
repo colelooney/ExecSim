@@ -1,4 +1,5 @@
 from execsim.engine.order import Order, Side, OrderType, Limit
+from execsim.engine.book import BookSide
 
 
 def make_order(id_number, side=Side.BUY, shares=100, price=100):
@@ -37,3 +38,14 @@ def make_level(*share_counts):
     for o in orders:
         level.append(o)
     return level, orders
+
+
+def prices(side, depth):
+    return [lvl.limit_price for lvl in side.top_levels(depth)]
+
+
+def make_side(side, *price_list):
+    book_side = BookSide(side)
+    for i, p in enumerate(price_list, start=1):
+        book_side.add(make_order(i, side=side, price=p))
+    return book_side

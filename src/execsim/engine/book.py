@@ -55,6 +55,10 @@ class BookSide:
         price = self.best_price()
         return None if price is None else self.levels[price]
 
+    def top_levels(self, depth):
+        prices = sorted(self.levels, reverse=(self.side == Side.BUY))[:depth]
+        return [self.levels[p] for p in prices]
+
 
 class OrderBook:
     """
@@ -72,3 +76,46 @@ class OrderBook:
     def __init__(self):
         self.bids = BookSide(Side.BUY)
         self.asks = BookSide(Side.SELL)
+
+    def add(self, order):
+        if order.id_number in self.bids.orders or order.id_number in self.asks.orders:
+            raise ValueError("Trade ID numbers must be unique")
+        if order.side is Side.BUY:
+            self.bids.add(order)
+        else:
+            self.asks.add(order)
+
+    def cancel(self, order_id):
+        if order_id in self.bids.orders:
+            self.bids.cancel(order_id)
+        elif order_id in self.asks.orders:
+            self.asks.cancel(order_id)
+        else:
+            raise ValueError("Order ID must be in OrderBook")
+
+    def best_bid(self):
+        return self.bids.best_price()
+
+    def best_ask(self):
+        return self.asks.best_price()
+
+    def spread(self):
+        ask = self.asks.best_price()
+        bid = self.bids.best_price()
+        if ask is None or bid is None:
+            return None
+        else:
+            return ask - bid
+
+    def snapshot(self, depth):
+        ask_len = min(depth, len(self.asks.levels))
+        bid_len = min(depth, len(self.bids.levels))
+        bids = [
+            (l.limit_price, l.total_volume, l.order_count)
+            for l in self.bids.top_levels(bid_len)
+        ]
+        asks = [
+            (l.limit_price, l.total_volume, l.order_count)
+            for l in self.asks.top_levels(ask_len)
+        ]
+        return {"bids": bids, "asks": asks}
