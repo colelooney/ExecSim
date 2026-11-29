@@ -1,14 +1,15 @@
-from execsim.engine.order import Order, Side, OrderType, Limit
+from execsim.engine.order import Side, Limit
 import heapq
 
 
 class BookSide:
     """
     Methods:
-    add(order): add an order to the order book
+    add(order): add an order to the order book side
     cancel(order_id): look up an order an remove
     best_price() pop prices no longer in levels then return top
     best_level(): limit at its best price
+    top_levels(depth): return list of levels of length depth sorted by decreasing best prices
     """
 
     def __init__(self, side):
@@ -65,12 +66,12 @@ class OrderBook:
     Holds Bids and Asks BookSides. Stores reports only.
 
     Methods:
-    add(order)
-    cancel(order_id)
-    best_bid()
-    best_ask()
-    spread()
-    snapshot(depth)
+    add(order): add an order to either side of the order book
+    cancel(order_id): cancel an order from either side of the order book
+    best_bid(): find the best bid level (highest price)
+    best_ask(): find the best ask level (lowest price)
+    spread(): Returns the difference between best ask and best bid
+    snapshot(depth): returns dictionary holding depth best levels for both bid and ask, each entry (price, volume, order count)
     """
 
     def __init__(self):

@@ -39,6 +39,15 @@ class OrderType(Enum):
 
 
 class Limit:  # single limit price
+    """
+    Limit for a single price
+
+    Methods:
+    Append(order): append an order to the tail of the limit
+    remove(order): remove an order from anywhere in the limit
+    reduce(order,qty): reduce the volume of an order anywhere in the limit
+    """
+
     def __init__(
         self,
         limit_price,
