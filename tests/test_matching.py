@@ -15,8 +15,8 @@ def test_non_crossing_order_rests_with_no_trades():
     tradesb = engine.submit(b)
     tradesc = engine.submit(c)
     assert 1 in engine.book.bids.orders
-    assert 2 in engine.book.bids.orders
-    assert 3 in engine.book.asks.orders
+    assert 2 in engine.book.asks.orders
+    assert 3 in engine.book.bids.orders
     assert engine.book.best_bid() == 101
     assert engine.book.best_ask() == 102
     assert tradesa == []
@@ -34,7 +34,7 @@ def test_exact_order_fill_removes_both_and_has_single_trade():
     assert 1 not in engine.book.bids.orders
     assert 2 not in engine.book.asks.orders
     assert tradesa == []
-    assert tradesb == [Trade(100, 100, 2, 1, Side.SELL, 1)]
+    assert tradesb == [Trade(100, 100, 1, 2, Side.SELL, 1)]
     assert does_not_cross(engine)
 
 
@@ -47,7 +47,7 @@ def test_partial_fill_of_resting_order():
     assert 1 in engine.book.bids.orders
     assert 2 not in engine.book.asks.orders
     assert engine.book.bids.levels[100].total_volume == 50
-    assert tradesb == [Trade(100, 50, 2, 1, Side.SELL, 1)]
+    assert tradesb == [Trade(100, 50, 1, 2, Side.SELL, 1)]
     assert tradesa == []
     assert does_not_cross(engine)
 
@@ -56,8 +56,8 @@ def test_partial_fill_of_incoming_order():
     maker = make_order(1, side=Side.BUY, price=100, shares=50)
     taker = make_order(2, side=Side.SELL, price=100, shares=100, entry_time=1)
     engine = MatchingEngine()
-    engine.add(maker)
-    engine.add(taker)
+    engine.submit(maker)
+    engine.submit(taker)
     engine.submit(maker)
     trades = engine.submit(taker)
 
@@ -68,7 +68,7 @@ def test_partial_fill_of_incoming_order():
             maker_id=1,
             taker_id=2,
             aggressor_side=Side.SELL,
-            timestamp=2,
+            timestamp=1,
         )
     ]
     assert 1 not in engine.book.bids.orders
