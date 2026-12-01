@@ -57,8 +57,6 @@ def test_partial_fill_of_incoming_order():
     taker = make_order(2, side=Side.SELL, price=100, shares=100, entry_time=1)
     engine = MatchingEngine()
     engine.submit(maker)
-    engine.submit(taker)
-    engine.submit(maker)
     trades = engine.submit(taker)
 
     assert trades == [
