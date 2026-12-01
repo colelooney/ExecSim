@@ -2,13 +2,13 @@ from execsim.engine.order import Order, Side, OrderType, Limit
 from execsim.engine.book import BookSide
 
 
-def make_order(id_number, side=Side.BUY, shares=100, price=100):
+def make_order(id_number, side=Side.BUY, shares=100, price=100, entry_time=0):
     return Order(
         id_number,
         side,
         OrderType.LIMIT,
         shares,
-        entry_time=0,
+        entry_time=entry_time,
         event_time=0,
         price=price,
     )
@@ -49,3 +49,16 @@ def make_side(side, *price_list):
     for i, p in enumerate(price_list, start=1):
         book_side.add(make_order(i, side=side, price=p))
     return book_side
+
+
+def does_not_cross(engine):
+    best_bid = engine.book.best_bid()
+    best_ask = engine.book.best_ask()
+    if best_bid is None:
+        return True
+    elif best_ask is None:
+        return True
+    elif best_bid < best_ask:
+        return True
+    else:
+        return False
