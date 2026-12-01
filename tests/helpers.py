@@ -63,6 +63,14 @@ def does_not_cross(engine):
     else:
         return False
 
+
 def make_market_order(id_number, *, side, shares=100, entry_time=0):
-    return Order(id_number, side, OrderType.MARKET, shares,
-                 entry_time=entry_time, event_time=0, price=None)
+    return Order(
+        id_number,
+        side,
+        OrderType.MARKET,
+        shares,
+        entry_time=entry_time,
+        event_time=0,
+        price=None,
+    )
