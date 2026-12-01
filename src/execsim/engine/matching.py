@@ -26,7 +26,7 @@ class MatchingEngine:
     def cancel(self, order_id):
         self.book.cancel(order_id)
 
-    def _crosses(self,order):
+    def _crosses(self, order):
         price = order.price
         if order.side is Side.BUY:
             if self.book.best_ask() is None:
@@ -38,12 +38,12 @@ class MatchingEngine:
         if order.side is Side.SELL:
             if self.book.best_bid() is None:
                 return False
-            elif self.book.best_bid()  >= price:
+            elif self.book.best_bid() >= price:
                 return True
             else:
                 return False
 
-    def _fill(self,order):
+    def _fill(self, order):
         if order.side is Side.BUY:
             maker_side = self.book.asks
         else:
@@ -52,14 +52,16 @@ class MatchingEngine:
         while self._crosses(order) and order.shares != 0:
             level = maker_side.best_level()
             maker = level.head_order
-            trade_size = min(order.shares,maker.shares)
-            trade = Trade(price=level.limit_price,
-                          quantity=trade_size,
-                          maker_id=maker.id_number,
-                          taker_id=order.id_number,
-                          aggressor_side=order.side,
-                          timestamp=order.entry_time)
-            level.reduce(maker,trade_size)
+            trade_size = min(order.shares, maker.shares)
+            trade = Trade(
+                price=level.limit_price,
+                quantity=trade_size,
+                maker_id=maker.id_number,
+                taker_id=order.id_number,
+                aggressor_side=order.side,
+                timestamp=order.entry_time,
+            )
+            level.reduce(maker, trade_size)
             if maker.shares == 0:
                 self.book.cancel(maker.id_number)
             order.shares -= trade_size
