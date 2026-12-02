@@ -1,5 +1,6 @@
 from execsim.engine.book import OrderBook, Side
 from execsim.engine.events import Trade
+from execsim.engine.order import Order, OrderType
 
 
 class MatchingEngine:
@@ -18,8 +19,10 @@ class MatchingEngine:
         self.book = OrderBook()
 
     def submit(self, order):
+        if order.order_type is OrderType.LIMIT and order.price is None:
+            raise ValueError("Limit orders must have set price")
         trades = self._fill(order)
-        if order.shares != 0:
+        if order.shares != 0 and order.order_type is OrderType.LIMIT:
             self.book.add(order)
         return trades
 
@@ -29,19 +32,31 @@ class MatchingEngine:
     def _crosses(self, order):
         price = order.price
         if order.side is Side.BUY:
-            if self.book.best_ask() is None:
-                return False
-            elif self.book.best_ask() <= price:
-                return True
-            else:
-                return False
+            if order.order_type is OrderType.LIMIT:
+                if self.book.best_ask() is None:
+                    return False
+                elif self.book.best_ask() <= price:
+                    return True
+                else:
+                    return False
+            elif order.order_type is OrderType.MARKET:
+                if self.book.best_ask() is not None:
+                    return True
+                else:
+                    return False
         if order.side is Side.SELL:
-            if self.book.best_bid() is None:
-                return False
-            elif self.book.best_bid() >= price:
-                return True
-            else:
-                return False
+            if order.order_type is OrderType.LIMIT:
+                if self.book.best_bid() is None:
+                    return False
+                elif self.book.best_bid() >= price:
+                    return True
+                else:
+                    return False
+            elif order.order_type is OrderType.MARKET:
+                if self.book.best_bid() is not None:
+                    return True
+                else:
+                    return False
 
     def _fill(self, order):
         if order.side is Side.BUY:

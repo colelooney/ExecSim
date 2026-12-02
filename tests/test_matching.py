@@ -203,7 +203,7 @@ def test_market_sell_hits_highest_bid_first():
         Trade(
             price=101,
             quantity=50,
-            maker_id=1,
+            maker_id=2,
             taker_id=3,
             aggressor_side=Side.SELL,
             timestamp=2,
@@ -211,14 +211,14 @@ def test_market_sell_hits_highest_bid_first():
         Trade(
             price=100,
             quantity=10,
-            maker_id=2,
+            maker_id=1,
             taker_id=3,
             aggressor_side=Side.SELL,
             timestamp=2,
         ),
     ]
-    assert 1 not in engine.book.bids.orders
-    assert 2 in engine.book.bids.orders
+    assert 2 not in engine.book.bids.orders
+    assert 1 in engine.book.bids.orders
     assert 3 not in engine.book.asks.orders
     assert engine.book.bids.levels[100].total_volume == 40
     assert does_not_cross(engine)
