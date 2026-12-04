@@ -33,11 +33,19 @@ def wrong_limit_price(e):   e.book.bids.levels[100].limit_price = 101
 def fifo_time_reversed(e):  e.book.bids.levels[100].head_order.entry_time = 99
 def market_order_resting(e):e.book.bids.levels[100].head_order.order_type = OrderType.MARKET
 def price_level_mismatch(e):e.book.bids.levels[100].head_order.price = 101
+def head_with_prev(e):      e.book.bids.levels[100].head_order.prev_order = e.book.bids.levels[100].tail_order
+def wrong_total_ask(e):     e.book.asks.levels[101].total_volume += 1
+def stale_ask_heap(e):      e.book.asks.heap.clear()
+def crossed_ask(e):         e.book.add(make_order(8,side=Side.SELL,price=98))
+def wrong_side_ask(e):      e.book.asks.levels[101].head_order.side = Side.BUY
+def wrong_best_price(e):    e.book.asks.heap = [102,101]
+
 
 @pytest.mark.parametrize("corrupt",[
     wrong_total_volume,wrong_order_count,large_share_count,broken_link,wrong_tail,crossed_book,wrong_parent,wrong_side,
     zero_shares,empty_level,missing_from_dict,id_on_both_sides,stale_heap,wrong_limit_price,fifo_time_reversed,
-    market_order_resting,price_level_mismatch
+    market_order_resting,price_level_mismatch,head_with_prev,wrong_total_ask,stale_ask_heap,crossed_ask,wrong_side_ask,
+    wrong_best_price
 ])
 def test_check_invariants_catches_corruption(corrupt):
     engine = make_engine()

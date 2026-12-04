@@ -24,9 +24,11 @@ def walk_forward(level):
 
 
 def walk_backward(level):
-    ids = []
+    ids, seen = [], set()
     order = level.tail_order
     while order is not None:
+        assert id(order) not in seen, f'Cycle in queue at order {order.id_number}'
+        seen.add(id(order))
         ids.append(order.id_number)
         order = order.prev_order
     return ids
