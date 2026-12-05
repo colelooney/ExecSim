@@ -71,6 +71,7 @@ class OrderBook:
     best_bid(): find the best bid level (highest price)
     best_ask(): find the best ask level (lowest price)
     spread(): Returns the difference between best ask and best bid
+    mid(): Returns integer mid price of the book
     snapshot(depth): returns dictionary holding depth best levels for both bid and ask, each entry (price, volume, order count)
     """
 
@@ -107,6 +108,13 @@ class OrderBook:
             return None
         else:
             return ask - bid
+    def mid_price(self):
+        ask = self.asks.best_price()
+        bid = self.bids.best_price()
+        if ask is None or bid is None:
+            return None
+        else:
+            return (ask+bid)//2
 
     def snapshot(self, depth=5):
         ask_len = min(depth, len(self.asks.levels))
