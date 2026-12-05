@@ -108,7 +108,7 @@ class OrderBook:
         else:
             return ask - bid
 
-    def snapshot(self, depth):
+    def snapshot(self, depth=5):
         ask_len = min(depth, len(self.asks.levels))
         bid_len = min(depth, len(self.bids.levels))
         bids = [
